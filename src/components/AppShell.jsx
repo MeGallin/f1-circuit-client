@@ -51,6 +51,7 @@ export function routeTitle(pathname) {
 
 export function Navigation({ mobile = false, onHeight }) {
   const nav = useRef(null);
+  const moreTrigger = useRef(null);
   useEffect(() => {
     if (!mobile || !onHeight || !nav.current) return;
     let mounted = true;
@@ -109,14 +110,6 @@ export function Navigation({ mobile = false, onHeight }) {
   const isSecondaryActive = secondaryNavigation.some(({ to }) =>
     to === "/" ? pathname === "/" : pathname.startsWith(to),
   );
-  useEffect(() => {
-    if (!moreOpen) return undefined;
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") setMoreOpen(false);
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [moreOpen]);
   const link = ({ to, label, icon: Icon }, onClick) => (
     <NavLink end={to === "/"} key={to} to={target(to)} onClick={onClick}>
       <Icon aria-hidden size={APEX_ICONS.navigation} weight="regular" />
@@ -127,8 +120,18 @@ export function Navigation({ mobile = false, onHeight }) {
     return (
       <nav ref={nav} aria-label="Mobile navigation" className="mobile-nav">
         {primaryNavigation.map((item) => link(item, () => setMoreOpen(false)))}
-        <div className="nav-more">
+        <div
+          className="nav-more"
+          onKeyDown={(event) => {
+            if (!moreOpen || event.key !== "Escape" || event.defaultPrevented)
+              return;
+            event.preventDefault();
+            setMoreOpen(false);
+            moreTrigger.current?.focus({ preventScroll: true });
+          }}
+        >
           <button
+            ref={moreTrigger}
             className={
               isSecondaryActive ? "nav-more-toggle active" : "nav-more-toggle"
             }
@@ -195,6 +198,17 @@ function useTheme() {
 }
 export default function AppShell({ children }) {
   const [navigationHeight, setNavigationHeight] = useState(0);
+  useEffect(() => {
+    // The viewport scrolls at html, outside the shell's token inheritance.
+    const root = document.documentElement;
+    const property = "--apex-size-mobile-navigation-height";
+    const previous = root.style.getPropertyValue(property);
+    root.style.setProperty(property, `${navigationHeight}px`);
+    return () => {
+      if (previous) root.style.setProperty(property, previous);
+      else root.style.removeProperty(property);
+    };
+  }, [navigationHeight]);
   useTheme();
   const location = useLocation();
   const homeParams = new URLSearchParams(location.search);

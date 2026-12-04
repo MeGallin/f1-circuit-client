@@ -375,6 +375,7 @@
 .circuit-silhouette img {
   display: block;
   width: 100%;
+  height: auto;
   max-height: var(--apex-size-ui-circuit-image-max-height);
   object-fit: contain;
   object-position: center;

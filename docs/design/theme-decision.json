@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "decisionType": "external-design",
+  "status": "reused",
+  "snapshotHash": "cbdf3b42d2312e1546254a91bdc01c01bb360dd922a72ec0d4fe4b39d70a6183",
+  "cataloguesConsidered": [
+    {
+      "sourceId": "personal",
+      "snapshotHash": "cbdf3b42d2312e1546254a91bdc01c01bb360dd922a72ec0d4fe4b39d70a6183",
+      "reason": "Reviewed all 37 index entries. Technical dashboards such as quantumanalytics are relevant comparisons, but replacement would conflict with the explicitly approved Apex typography, identities and Home composition."
+    },
+    {
+      "sourceId": "open-design",
+      "snapshotHash": "5568a91185520b24446dc32ed9e53b596264708127268d76e9dfb88eb7430ae7",
+      "reason": "Reviewed all 152 index entries. Automotive and technical dashboard categories are relevant comparisons; none grants authority to replace the existing approved Apex design during three scoped maintenance repairs."
+    }
+  ],
+  "designPath": "docs/DESIGN.md",
+  "catalogueReviewedIds": [
+    "aether",
+    "construct",
+    "flowmind",
+    "freelance",
+    "nebula",
+    "nexcore",
+    "nexuscore",
+    "nexusengine",
+    "pattern",
+    "taylor",
+    "premiumstudio",
+    "orbitstudio",
+    "resonance",
+    "retroos",
+    "moodtracker",
+    "pricingmodels",
+    "auramobile",
+    "identity",
+    "terrascape",
+    "creatormarket",
+    "nimbus",
+    "solara",
+    "spaceworkspace",
+    "skeuotoggle",
+    "equinox",
+    "ecotech",
+    "profileonboard",
+    "wanderluxe",
+    "ushape",
+    "taskflow",
+    "globalcommerce",
+    "luminagallery",
+    "luminaonboarding",
+    "verifiedlogin",
+    "cartintegration",
+    "quantumanalytics",
+    "verdantsyntax"
+  ],
+  "authority": {
+    "type": "explicit-user-design",
+    "reference": "docs/HOME-REFERENCE-FIDELITY.md",
+    "reason": "The recorded user-approved Home amendments and binding UI-CONSISTENCY contract require preserving existing Apex. The current assignment explicitly authorizes maintenance of that approved system and documentation of it, not redesign."
+  },
+  "context": {
+    "audience": "Formula 1 historical archive readers",
+    "primaryTasks": [
+      "Review season and race data",
+      "Navigate archive pages by keyboard",
+      "Inspect circuit layouts and analytics"
+    ],
+    "density": "Existing data-dense Apex sports archive; preserve approved hierarchy and spacing.",
+    "accessibility": [
+      "Unobscured mobile keyboard focus at CSS390/320",
+      "Escape returns focus to More without stealing link activation focus",
+      "Preserve desktop and Light/Dark layouts"
+    ]
+  },
+  "shortlist": [
+    {
+      "themeId": "quantumanalytics",
+      "reason": "Index comparison only: analytical dashboard tasks are relevant, but introducing this catalogue theme would replace the approved Apex identity; rejected for maintenance scope."
+    }
+  ],
+  "rationale": "Preserve explicit project design authority. Catalogue metadata consideration does not claim visual inspection or catalogue approval. Existing docs/DESIGN.md, source and historical approved references govern these bounded repairs.",
+  "evidence": [
+    {
+      "kind": "documented",
+      "scope": "project",
+      "path": "docs/DESIGN.md",
+      "note": "Existing approved Apex design and its linked amendment contracts, read before editing."
+    },
+    {
+      "kind": "observed",
+      "scope": "project",
+      "path": "public/images/f1-circuit-background.png",
+      "note": "Existing shipped visual asset inspected as an Apex background reference, not current browser QA. Historical approved Home screenshots remain external per AGENTS and were inspected separately; see maintenance handoff."
+    },
+    {
+      "kind": "adapted",
+      "scope": "project",
+      "path": "docs/UI-CONSISTENCY.md",
+      "note": "Binding shared component, token, responsive and parent visual-acceptance contract; no theme replacement."
+    }
+  ],
+  "adaptations": [
+    "Retain the existing JavaScript/React custom Apex system and dependencies.",
+    "Use measured fixed mobile navigation height and Apex spacing for unobscured focus."
+  ],
+  "components": [
+    "AppShell.Navigation owns mobile More state and Escape focus return.",
+    "CircuitSilhouette owns shared layout images; preserve source attribution, failure state and responsive sizing."
+  ],
+  "layouts": [
+    "Preserve fixed mobile five-item navigation below768px; desktop rail remains unchanged.",
+    "Preserve Home composition and shared circuit image object-fit/max-height contract."
+  ],
+  "states": [
+    "More closed/open/Escape/link activation",
+    "Home after refresh keyboard navigation",
+    "Layout image render-time loading/unavailable and metadata absent"
+  ],
+  "acceptance": [
+    "Explore the calendar focus outline remains above fixed mobile navigation at390/320.",
+    "More Enter then Tab to Ask then Escape closes and returns focus to More.",
+    "Circuit images have valid dimension hints and preserve actual rendering. The small SVG starts loading when its card renders; native lazy loading was removed after parent Chrome reproduced warnings despite dimensions/aspect ratio.",
+    "Parent independently retests Light/Dark and representative desktop/shared consumers before acceptance."
+  ]
+}

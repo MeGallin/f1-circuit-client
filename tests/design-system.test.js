@@ -13,6 +13,25 @@ const baseStyles = readFileSync(
   resolve(process.cwd(), "src/styles/base.css"),
   "utf8",
 );
+
+test("shared scrollbar defaults cover every container with zero specificity and leave forced colors native", () => {
+  const scrollbarStyles = readFileSync(
+    "src/design-system/scrollbars.css",
+    "utf8",
+  );
+  const defaults = scrollbarStyles.match(
+    /@media\s*\(forced-colors:\s*none\)\s*\{\s*:where\(\*\)\s*\{([^}]+)\}/,
+  );
+  expect(defaults).not.toBeNull();
+  expect(defaults[1]).toMatch(/scrollbar-width:\s*thin;/);
+  expect(defaults[1]).toMatch(
+    /scrollbar-color:\s*var\(--apex-color-control-border\)\s+var\(--apex-color-surface\);/,
+  );
+  expect(defaults[1]).not.toContain("!important");
+  expect(readFileSync("src/main.jsx", "utf8")).toContain(
+    "import './design-system/scrollbars.css'",
+  );
+});
 test("shared chrome and dialog limits have named finite design-source ownership", () => {
   expect(tokens.uiConsistency).toMatchObject({
     mobileThemeMaxWidth: "125px",

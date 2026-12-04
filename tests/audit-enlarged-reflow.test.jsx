@@ -96,14 +96,33 @@ test("navigation resize observation updates shell reserve and disconnects on unm
     </Provider>,
   );
   const shell = view.container.querySelector(".app-shell");
+  const root = document.documentElement;
+  expect(
+    root.style.getPropertyValue("--apex-size-mobile-navigation-height"),
+  ).toBe("221.92px");
   expect(
     shell.style.getPropertyValue("--apex-size-mobile-navigation-height"),
   ).toBe("221.92px");
   height = 280;
   act(() => changed());
   expect(
+    root.style.getPropertyValue("--apex-size-mobile-navigation-height"),
+  ).toBe("280px");
+  expect(
     shell.style.getPropertyValue("--apex-size-mobile-navigation-height"),
   ).toBe("280px");
   view.unmount();
+  expect(
+    root.style.getPropertyValue("--apex-size-mobile-navigation-height"),
+  ).toBe("");
   expect(disconnect).toHaveBeenCalledOnce();
+});
+
+test("mobile document scrolling reserves fixed navigation and focus outline clearance", () => {
+  const css = readFileSync("src/design-system/reflow.css", "utf8");
+  // html is the standards-mode document scroll owner, not the shell or main.
+  const mobile = css.slice(css.indexOf("@media (max-width: 767px)"));
+  expect(mobile).toMatch(
+    /html\s*\{[^}]*scroll-padding-bottom:\s*calc\(\s*var\(--apex-size-mobile-navigation-height\)\s*\+\s*var\(--apex-space-6\)\s*\)/s,
+  );
 });

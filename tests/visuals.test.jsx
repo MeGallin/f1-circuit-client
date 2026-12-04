@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   CircuitSilhouette,
   CountryFlag,
@@ -42,6 +43,40 @@ describe("country visuals", () => {
 });
 
 describe("circuit visuals", () => {
+  it("keeps intrinsic image proportions responsive when dimension hints are present", () => {
+    const css = readFileSync("src/styles/components.css", "utf8");
+    expect(css).toMatch(/\.circuit-silhouette img\s*\{[^}]*height:\s*auto;/s);
+  });
+  it("loads the small circuit SVG when its card renders with intrinsic dimension hints", () => {
+    render(
+      <CircuitSilhouette
+        circuitName="Lusail"
+        layout={{
+          assetUrl:
+            "https://raw.githubusercontent.com/f1db/f1db/v2026.14.0/src/assets/circuits/white-outline/lusail-1.svg",
+        }}
+      />,
+    );
+    const image = screen.getByRole("img", { name: "Lusail track layout" });
+    expect(image).not.toHaveAttribute("loading", "lazy");
+    expect(image).toHaveAttribute("width", "500");
+    expect(image).toHaveAttribute("height", "500");
+  });
+
+  it("reserves a square fallback box for layout sources without dimension metadata", () => {
+    render(
+      <CircuitSilhouette
+        circuitName="Test Circuit"
+        layout={{ assetUrl: "https://example.com/test.svg" }}
+      />,
+    );
+    const image = screen.getByRole("img", {
+      name: "Test Circuit track layout",
+    });
+    expect(image).toHaveAttribute("width", "500");
+    expect(image).toHaveAttribute("height", "500");
+  });
+
   it("Home compact historical label retains the full applicability explanation in source details", () => {
     const { container } = render(
       <CircuitSilhouette

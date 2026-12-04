@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "policyVersion": "2.2",
+  "scope": "frontend",
+  "projectKind": "existing",
+  "codyTaskId": "cody-frontend-maintenance-2026-12-04",
+  "stack": {
+    "framework": "React",
+    "language": "JavaScript"
+  },
+  "projectRules": [
+    {
+      "source": "AGENTS.md",
+      "summary": "Tests first; preserve Apex/UI-CONSISTENCY, unrelated work and parent browser acceptance. No release/provider/live writes."
+    },
+    {
+      "source": "docs/UI-CONSISTENCY.md",
+      "summary": "Shared controls/tokens, CSS390/320 Light/Dark and desktop checks; parent owns rendered acceptance."
+    }
+  ],
+  "officialGuidance": [
+    {
+      "url": "https://react.dev/reference/react/useRef",
+      "checkedOn": "2026-12-04",
+      "version": "React19.3 documentation; installed versions recorded in package-lock.json",
+      "appliesTo": "Navigation trigger ref and DOM focus in keyboard event handling; no ref reads/writes during render."
+    },
+    {
+      "url": "https://react.dev/reference/react/useEffect",
+      "checkedOn": "2026-12-04",
+      "version": "React19.3 documentation",
+      "appliesTo": "Clean up document keydown listeners and root CSS custom property synchronization."
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-padding-bottom",
+      "checkedOn": "2026-12-04",
+      "version": "Current web platform documentation",
+      "appliesTo": "Reserve fixed mobile navigation in the document scroll owner."
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img",
+      "checkedOn": "2026-12-04",
+      "version": "Current HTML documentation",
+      "appliesTo": "Intrinsic dimension hints for lazy circuit imagery; preserve CSS containment."
+    }
+  ],
+  "architecture": {
+    "modules": [
+      {
+        "id": "app",
+        "paths": ["src/app", "src/main.jsx"],
+        "responsibility": "Entry, store setup, routes and global theme imports.",
+        "importsFrom": ["pages", "components", "api", "design"]
+      },
+      {
+        "id": "pages",
+        "paths": ["src/pages", "src/features"],
+        "responsibility": "Route and domain orchestration, local drafts and derived display models.",
+        "importsFrom": ["components", "api", "design"]
+      },
+      {
+        "id": "components",
+        "paths": ["src/components"],
+        "responsibility": "Reusable controls, identities, shell, visuals and dialogs.",
+        "importsFrom": ["api", "design"]
+      },
+      {
+        "id": "api",
+        "paths": ["src/api"],
+        "responsibility": "RTK Query transport, response validation, publication-pinned collections and deadlines.",
+        "importsFrom": []
+      },
+      {
+        "id": "design",
+        "paths": ["src/design-system", "src/styles"],
+        "responsibility": "Apex tokens, generators outputs, semantic variants and responsive styles.",
+        "importsFrom": []
+      }
+    ],
+    "dependencyRules": [
+      "App composes pages/features and shared components; domain derivation remains in features.",
+      "Shared components reuse Apex styles; AppShell currently imports theme actions from app/store (existing bounded reverse dependency), and season selectors; do not broaden these dependencies.",
+      "API modules own transport/validation; components do not create provider calls."
+    ],
+    "state": "RTK Query in src/api/archiveApi.js owns fetched/cache state; app/store preferences owns theme. Component state owns More/failed image and local form drafts; derived selectors retain record context.",
+    "data": "Publication IDs and dated records remain server-authoritative; tests use explicit synthetic fixtures. Do not mutate published/live data.",
+    "api": "archiveApi uses fetchBaseQuery with credentials omit, bounded deadlines and safe response transforms; maintenance changes do not alter API contracts.",
+    "components": "ui.jsx owns shared native controls and panel/body patterns; AppShell owns navigation/focus; visuals.jsx owns country/layout visuals with source disclosures.",
+    "styles": "apex.tokens.json and keyed generators own base/extension tokens; reflow.css owns shared responsive focus/clearance. Existing styles/components.css owns silhouette width/max-height/object-fit.",
+    "navigation": "React Router owns URLs/context. AppShell focuses main on pathname changes; restore More only on Escape so normal navigation owns focus. Listener/root-style synchronization must clean up."
+  },
+  "rules": [
+    {
+      "id": "F01",
+      "application": "Review actual shell, visuals, UI and route consumers; keep changes in shared owners.",
+      "verification": "review"
+    },
+    {
+      "id": "F02",
+      "application": "Preserve RTK Query authority and local More/image state; no duplicate fetched data.",
+      "verification": "review"
+    },
+    {
+      "id": "F03",
+      "application": "Reuse measured navigation height and Apex spacing; keep sizing logic in shared visuals.",
+      "verification": "review"
+    },
+    {
+      "id": "F04",
+      "application": "Use stable refs and cleaned effects; eslint hooks rules remain enabled.",
+      "verification": "both"
+    },
+    {
+      "id": "F05",
+      "application": "Escape restoration is event-specific; link activation and route main focus remain separate.",
+      "verification": "review"
+    },
+    {
+      "id": "F06",
+      "application": "Preserve approved Apex and document scroll owner at mobile widths; parent renders independently.",
+      "verification": "review"
+    },
+    {
+      "id": "F07",
+      "application": "Prettier default style on changed JSX/CSS/JSON only; avoid formatting unrelated baseline files.",
+      "verification": "both"
+    },
+    {
+      "id": "F08",
+      "application": "Run existing eslint.config.js with hooks recommended rules; do not suppress failures.",
+      "verification": "both"
+    },
+    {
+      "id": "F09",
+      "application": "Run existing Vite build with asset/token prebuild guards; no new runtime dependencies.",
+      "verification": "both"
+    },
+    {
+      "id": "F10",
+      "application": "Fail-first keyboard regressions and image sizing tests; browser bounds require parent retest.",
+      "verification": "review"
+    },
+    {
+      "id": "F11",
+      "application": "Keep safeAssetUrl and source/fallback disclosure; no provider calls or live writes.",
+      "verification": "review"
+    },
+    {
+      "id": "F12",
+      "application": "Use current official React/MDN guidance, approved project contracts and explicit maintenance authority.",
+      "verification": "review"
+    }
+  ],
+  "commands": [
+    {
+      "id": "lint",
+      "category": "lint",
+      "command": "npm run lint",
+      "purpose": "Existing ESLint and hooks checks.",
+      "configuration": ["package.json", "eslint.config.js"],
+      "coversRules": ["F04", "F08"],
+      "capabilities": ["react-hooks"]
+    },
+    {
+      "id": "format",
+      "category": "format-check",
+      "command": "npm exec --offline -- prettier@3.10.1 --check src/components/AppShell.jsx src/components/visuals.jsx src/design-system/reflow.css src/styles/components.css tests/components.test.jsx tests/audit-enlarged-reflow.test.jsx tests/visuals.test.jsx docs/design/theme-decision.json docs/frontend/architecture.json",
+      "purpose": "Pinned cached Prettier3.10.1 default formatting for scoped changed source/tests/records; no project dependency or network.",
+      "configuration": ["docs/frontend/architecture.json", "package.json"],
+      "coversRules": ["F07"],
+      "capabilities": []
+    },
+    {
+      "id": "build",
+      "category": "build",
+      "command": "npm run build",
+      "purpose": "Existing Vite production build including token and bundled asset guards.",
+      "configuration": ["package.json", "vite.config.js"],
+      "coversRules": ["F09"],
+      "capabilities": []
+    },
+    {
+      "id": "test",
+      "category": "test",
+      "command": "npm test -- --maxWorkers=2 tests/components.test.jsx tests/audit-enlarged-reflow.test.jsx tests/visuals.test.jsx",
+      "purpose": "Scoped keyboard, document-scroll clearance lifecycle, responsive image dimension and render-time loading regressions; no provider calls.",
+      "configuration": ["package.json", "vite.config.js", "tests/setup.js"],
+      "coversRules": ["F10"],
+      "capabilities": []
+    }
+  ],
+  "tests": {
+    "applicable": true,
+    "reason": "Observable keyboard focus regressions, shared mobile clearance lifecycle and image dimensions/render-time loading need fixture coverage. Actual pixel bounds and Chrome warning are parent browser QA.",
+    "commandIds": ["test"]
+  },
+  "candidate": {
+    "roots": [
+      "src",
+      "tests",
+      "scripts",
+      "config",
+      "fixtures",
+      "public",
+      "contracts"
+    ],
+    "configFiles": [
+      "package.json",
+      "package-lock.json",
+      "eslint.config.js",
+      "vite.config.js",
+      "index.html",
+      ".gitignore"
+    ],
+    "excludedDirectories": [
+      {
+        "path": "dist",
+        "kind": "generated",
+        "reason": "Vite default production build output, ignored in .gitignore; source/config/generators are included."
+      }
+    ]
+  },
+  "deviations": [],
+  "taskContext": {
+    "role": "Cody implementation; independent review and Chrome acceptance belong to parent-assigned roles",
+    "referencesRead": [
+      "Root and client AGENTS.md",
+      "../memory.md current checkpoint",
+      "docs/UI-CONSISTENCY.md",
+      "docs/DESIGN.md",
+      "docs/HOME-REFERENCE-FIDELITY.md",
+      "docs/CHECKPOINT.md",
+      "docs/LOCAL-QA.md",
+      "Host ROLE_PROFESSIONAL_STANDARDS.md routing to portable standards/ROLE_PROFESSIONAL_STANDARDS.md v2.4",
+      "Host FRONTEND_ENGINEERING_POLICY.md and portable standards/FRONTEND_ENGINEERING_POLICY.md v2.2",
+      "Host FRONTEND_THEME_POLICY.md, portable theme/reference policies and responsive layout check",
+      "Host SKILL_ASSIGNMENTS.md Cody section; original-design-system and responsive-design SKILL.md",
+      "Both pinned design indexes; real source/AppShell, visuals, shared CSS, callers, manifests, tests and validator templates"
+    ],
+    "applicability": "Bounded existing Apex frontend maintenance: fail-first keyboard/image tests, cohesive shared ownership, token reuse, cleanup and parent rendered acceptance. No backend changes or release authority.",
+    "missingInputs": "Originally missing theme/architecture machine records are established here from actual project evidence. Independent final review/Chrome acceptance is separate; no runtime or billing identity is independently exposed.",
+    "cleanup": "No task browser, server, FileZilla connection, provider calls or live writes; preserve parent services/tabs. Tests/build only."
+  }
+}

@@ -282,7 +282,11 @@ export function CircuitSilhouette({
       <img
         src={source}
         alt={`${name} track layout`}
-        loading="lazy"
+        // F1DB white-outline SVGs use a 500x500 canvas (including Lusail).
+        // The same square box reserves space when a source omits dimensions;
+        // shared width/max-height/object-fit CSS owns the rendered size.
+        width={500}
+        height={500}
         onError={() => setFailed(true)}
       />
       {layoutStatus && (

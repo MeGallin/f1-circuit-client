@@ -150,6 +150,115 @@ test("mobile navigation keeps primary tasks visible and groups secondary routes"
   expect(screen.getByRole("link", { name: "Sources" })).toBeInTheDocument();
   expect(more).toHaveClass("active");
 });
+test("Escape from a mobile More link closes it and returns focus to its trigger", async () => {
+  render(
+    <MemoryRouter>
+      <Navigation mobile />
+    </MemoryRouter>,
+  );
+  const user = userEvent.setup();
+  const more = screen.getByRole("button", { name: "More" });
+  more.focus();
+  await user.keyboard("{Enter}");
+  await user.tab();
+  expect(screen.getByRole("link", { name: "Ask" })).toHaveFocus();
+  await user.keyboard("{Escape}");
+  expect(more).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("link", { name: "Ask" })).not.toBeInTheDocument();
+  expect(more).toHaveFocus();
+});
+
+test("activating a mobile More destination does not restore trigger focus", async () => {
+  render(
+    <MemoryRouter>
+      <Navigation mobile />
+    </MemoryRouter>,
+  );
+  const user = userEvent.setup();
+  const more = screen.getByRole("button", { name: "More" });
+  more.focus();
+  await user.keyboard("{Enter}");
+  await user.tab();
+  await user.keyboard("{Enter}");
+  expect(more).toHaveAttribute("aria-expanded", "false");
+  expect(more).not.toHaveFocus();
+});
+
+test("Escape after tabbing beyond More keeps focus on the outside page control", async () => {
+  render(
+    <MemoryRouter>
+      <Navigation mobile />
+      <button type="button">Page action</button>
+    </MemoryRouter>,
+  );
+  const user = userEvent.setup();
+  const more = screen.getByRole("button", { name: "More" });
+  more.focus();
+  await user.keyboard("{Enter}");
+  // Ask, Analytics, Sources, then the next page control.
+  for (let index = 0; index < 4; index += 1) await user.tab();
+  const outside = screen.getByRole("button", { name: "Page action" });
+  expect(outside).toHaveFocus();
+  await user.keyboard("{Escape}");
+  expect(outside).toHaveFocus();
+  expect(more).toHaveAttribute("aria-expanded", "true");
+});
+
+test("Escape handled by an outside dialog does not move focus back to More", async () => {
+  const dialogEscape = vi.fn();
+  render(
+    <MemoryRouter>
+      <Navigation mobile />
+      <div
+        role="dialog"
+        aria-label="Page dialog"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            dialogEscape();
+          }
+        }}
+      >
+        <button type="button">Dialog action</button>
+      </div>
+    </MemoryRouter>,
+  );
+  const user = userEvent.setup();
+  const more = screen.getByRole("button", { name: "More" });
+  more.focus();
+  await user.keyboard("{Enter}");
+  const outside = screen.getByRole("button", { name: "Dialog action" });
+  outside.focus();
+  await user.keyboard("{Escape}");
+  expect(dialogEscape).toHaveBeenCalledOnce();
+  expect(outside).toHaveFocus();
+  expect(more).toHaveAttribute("aria-expanded", "true");
+});
+
+test("More respects an Escape already handled before its disclosure receives it", async () => {
+  render(
+    <MemoryRouter>
+      <div
+        onKeyDownCapture={(event) => {
+          if (event.key === "Escape") event.preventDefault();
+        }}
+      >
+        <Navigation mobile />
+      </div>
+    </MemoryRouter>,
+  );
+  const user = userEvent.setup();
+  const more = screen.getByRole("button", { name: "More" });
+  more.focus();
+  await user.keyboard("{Enter}");
+  await user.tab();
+  const ask = screen.getByRole("link", { name: "Ask" });
+  expect(ask).toHaveFocus();
+  await user.keyboard("{Escape}");
+  expect(ask).toHaveFocus();
+  expect(more).toHaveAttribute("aria-expanded", "true");
+});
+
 test("route titles identify the current archive journey", () => {
   expect(routeTitle("/")).toBe("Season overview");
   expect(routeTitle("/events/event%3Aone")).toBe("Race detail");

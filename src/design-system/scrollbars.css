@@ -1,0 +1,7 @@
+/* Shared defaults yield to local overrides and native forced-color rendering. */
+@media (forced-colors: none) {
+  :where(*) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--apex-color-control-border) var(--apex-color-surface);
+  }
+}
