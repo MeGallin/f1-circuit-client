@@ -195,6 +195,18 @@ test("UX-11 one compact summary immediately precedes the first points panel afte
   expect(within(summary).getByText(/33\.50/)).toBeInTheDocument();
   expect(within(summary).getByText(/40\.125/)).toBeInTheDocument();
   expect(
+    within(summary).getByRole("heading", { name: "Championship leaders" }),
+  ).toBeInTheDocument();
+  expect(within(summary).getAllByRole("heading", { level: 2 })).toHaveLength(1);
+  expect(within(summary).getByText("Driver leader")).toBeInTheDocument();
+  expect(within(summary).getByText("Team leader")).toBeInTheDocument();
+  expect(within(summary).getByText("33.50 pts")).toHaveClass(
+    "analytics-scope-leader-score",
+  );
+  expect(within(summary).getByText("40.125 pts")).toHaveClass(
+    "analytics-scope-leader-score",
+  );
+  expect(
     within(summary).getByText(/25.*selected|selected.*25/i),
   ).toBeInTheDocument();
 });

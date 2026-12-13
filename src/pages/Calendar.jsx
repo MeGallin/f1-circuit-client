@@ -32,6 +32,10 @@ import {
 import "../styles/calendar.css";
 import SeasonUnavailable from "../features/season/SeasonUnavailable";
 import {
+  SeasonToolbar,
+  SeasonRefreshButton,
+} from "../components/SeasonToolbar";
+import {
   CircuitSilhouette,
   CountryFlag,
   selectLayout,
@@ -215,7 +219,7 @@ export function CalendarEvents({
   );
 }
 
-function SeasonCalendar({ year, selectedId, onSelect, filter }) {
+function SeasonCalendar({ year, selectedId, onSelect, filter, seasonControl }) {
   const query = useGetCalendarQuery({ year });
   const data = query.currentData;
   const visibleEvents = filterCalendarEvents(data?.items, filter);
@@ -270,14 +274,15 @@ function SeasonCalendar({ year, selectedId, onSelect, filter }) {
   const restart = () => query.refetch();
   return (
     <>
-      <div className="calendar-toolbar">
-        <p>{year} season</p>
-        <div className="calendar-toolbar-actions">
-          <Button variant="quiet" disabled={query.isFetching} onClick={restart}>
-            Refresh calendar
-          </Button>
-        </div>
-      </div>
+      <SeasonToolbar selector={seasonControl}>
+        <SeasonRefreshButton
+          label="Refresh calendar"
+          disabled={query.isFetching}
+          onClick={restart}
+        >
+          {query.isFetching ? "Refreshing calendar…" : "Refresh calendar"}
+        </SeasonRefreshButton>
+      </SeasonToolbar>
       <section
         className="calendar-season-context"
         aria-label={`${year} season context`}
@@ -435,6 +440,17 @@ export default function Calendar() {
     ? params.get("status")
     : "all";
   const options = selectSeasonOptions(catalogue.currentData);
+  const seasonControl =
+    options.length > 0 ? (
+      <Select
+        label="Season"
+        value={year ? String(year) : ""}
+        options={
+          year ? options : [{ value: "", label: "Choose a season" }, ...options]
+        }
+        onChange={(e) => setParams({ season: e.target.value })}
+      />
+    ) : null;
   const exitReview = () => {
     const next = new URLSearchParams(params);
     next.delete("reviewState");
@@ -442,26 +458,7 @@ export default function Calendar() {
   };
   return (
     <>
-      <PageHeading
-        eyebrow="THE SEASON, ROUND BY ROUND"
-        title="Season calendar"
-        description="The venues, dates and available history of each Grand Prix."
-        icon={CalendarBlankIcon}
-        actions={
-          options.length > 0 && (
-            <Select
-              label="Season"
-              value={year ? String(year) : ""}
-              options={
-                year
-                  ? options
-                  : [{ value: "", label: "Choose a season" }, ...options]
-              }
-              onChange={(e) => setParams({ season: e.target.value })}
-            />
-          )
-        }
-      />
+      <PageHeading title="Season calendar" icon={CalendarBlankIcon} />
       {simulated ? (
         <Panel title="Development state review">
           <p className="calendar-explainer">
@@ -487,8 +484,8 @@ export default function Calendar() {
               (season) => season.year === year,
             ) ? (
               <SeasonCalendar
-                key={`${year}:${filter}`}
                 year={year}
+                seasonControl={seasonControl}
                 selectedId={params.get("event")}
                 filter={filter}
                 onSelect={(id, nextFilter = filter) => {
@@ -502,10 +499,13 @@ export default function Calendar() {
                 }}
               />
             ) : (
-              <SeasonUnavailable
-                year={year}
-                seasons={catalogue.currentData.items}
-              />
+              <>
+                <SeasonToolbar selector={seasonControl} />
+                <SeasonUnavailable
+                  year={year}
+                  seasons={catalogue.currentData.items}
+                />
+              </>
             ))}
         </DataBoundary>
       )}

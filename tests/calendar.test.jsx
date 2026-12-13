@@ -3,7 +3,15 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CalendarEvents, filterCalendarEvents } from "../src/pages/Calendar";
 import { MemoryRouter } from "react-router-dom";
+import { readFileSync } from "node:fs";
 afterEach(cleanup);
+
+test("a sole calendar context event fills its existing grid while a pair keeps both tracks", () => {
+  const css = readFileSync("src/styles/calendar.css", "utf8");
+  expect(css).toMatch(
+    /\.calendar-context-events > \.calendar-context-event:only-child\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s,
+  );
+});
 test("calendar filters distinguish completed and upcoming events", () => {
   const events = [
     { id: "completed", status: "completed" },

@@ -210,6 +210,16 @@ test("explore searches structured entities, filters kinds and preserves URL stat
     screen.getByRole("heading", { name: "Explore the archive" }),
   ).toBeInTheDocument();
   expect(screen.getAllByRole("tab")).toHaveLength(6);
+  expect(screen.getByLabelText(/Find a driver/)).toHaveAttribute(
+    "placeholder",
+    "e.g. Hamilton or Monza",
+  );
+  expect(
+    screen.getByText("Type at least two characters to search."),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: "Find a published archive item" }),
+  ).not.toBeInTheDocument();
   await userEvent.type(screen.getByLabelText(/Find a driver/), "Hamilton");
   await userEvent.click(
     screen.getByRole("button", { name: "Search the archive" }),
@@ -289,10 +299,13 @@ test("explore keeps cursor pagination on the returned snapshot and has a recover
 });
 test("explore provides task-led browse paths before a search is entered", () => {
   mount("/explore");
+  expect(screen.getByRole("textbox", { name: /Find a driver/ })).toBeVisible();
   expect(
-    screen.getByPlaceholderText("e.g. Hamilton, Silverstone or 2008"),
-  ).toBeInTheDocument();
-  expect(screen.getByText(/Find a published archive item/)).toBeInTheDocument();
+    screen.getByRole("heading", { name: "Browse by route" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("navigation", { name: "Browse archive routes" }),
+  ).toBeVisible();
   expect(screen.getByRole("link", { name: "Find a race" })).toHaveAttribute(
     "href",
     `/calendar?season=${new Date().getUTCFullYear()}`,

@@ -39,44 +39,45 @@ export default function AnalyticsScopeSummary({
       aria-label="Analysis scope and summary"
     >
       <div className="analytics-scope-summary-heading">
-        <h2>Analysis scope</h2>
-      </div>
-      <div className="analytics-scope-summary-links">
-        <ActionLink variant="quiet" to={`/?season=${year}`}>
-          Overview
-        </ActionLink>
+        <h2>Championship leaders</h2>
       </div>
       <div className="analytics-scope-summary-values">
-        <p>
-          <small>Published driver leader</small>
-          <strong>
+        <div className="analytics-scope-leader">
+          <small>Driver leader</small>
+          <div>
             {driver ? (
-              <>
-                <DriverIdentity inline stackOnMobile presentation="record" number={driver.number} name={driver.entity?.displayName || "Name not supplied"} /> ·{" "}
-                {driver.points} championship pts
-              </>
+              <DriverIdentity
+                inline
+                stackOnMobile
+                presentation="record"
+                number={driver.number}
+                name={driver.entity?.displayName || "Name not supplied"}
+              />
             ) : (
               "Not available"
             )}
+          </div>
+          <strong className="analytics-scope-leader-score">
+            {driver ? `${driver.points} pts` : null}
           </strong>
-        </p>
-        <p>
-          <small>Published constructor leader</small>
-          <strong>
+        </div>
+        <div className="analytics-scope-leader">
+          <small>Team leader</small>
+          <div>
             {team ? (
-              <>
-                <ConstructorIdentity
-                  constructor={team.entity}
-                  year={championship.season}
-                />{" "}
-                · {team.points} championship pts
-              </>
+              <ConstructorIdentity
+                constructor={team.entity}
+                year={championship.season}
+              />
             ) : (
               "Not available"
             )}
+          </div>
+          <strong className="analytics-scope-leader-score">
+            {team ? `${team.points} pts` : null}
           </strong>
-        </p>
-        <p>
+        </div>
+        <p className="analytics-scope-selected-results">
           <small>Filtered {sessionType} results</small>
           <strong>
             Selected result points: {stats.totalPoints ?? "Not available"}
@@ -84,10 +85,10 @@ export default function AnalyticsScopeSummary({
         </p>
       </div>
       <p className="analytics-scope-summary-caption">
-        Season context {year}: published championship after round{" "}
-        {valid ? (championship.round ?? "unavailable") : "unavailable"},
-        unaffected by analysis filters. Selected {sessionType} result points are
-        not championship points. Coverage: {scope?.coverage || "unavailable"};{" "}
+        Season context {year} · Round{" "}
+        {valid ? (championship.round ?? "unavailable") : "unavailable"} ·
+        unaffected by analysis filters. Selected {sessionType} points are
+        separate. Coverage: {scope?.coverage || "unavailable"} ·{" "}
         {scope?.matchingEntries == null
           ? "unknown entries"
           : analyticsCount(
@@ -95,12 +96,20 @@ export default function AnalyticsScopeSummary({
               "published entry",
               "published entries",
             )}{" "}
-        across{" "}
+        ·{" "}
         {scope?.publishedSessions == null
           ? "unknown sessions"
           : analyticsCount(scope.publishedSessions, "published session")}
         .
       </p>
+      <div className="analytics-scope-summary-links">
+        <ActionLink variant="quiet" to={`/?season=${year}`}>
+          Overview
+        </ActionLink>
+        <ActionLink variant="quiet" to={`/explore?season=${year}`}>
+          Explore the archive
+        </ActionLink>
+      </div>
       {scope?.empty && (
         <p role="status">No published entries for this selection</p>
       )}
@@ -108,6 +117,12 @@ export default function AnalyticsScopeSummary({
         <details>
           <summary>Scope, coverage and metric definitions</summary>
           <p>{description}</p>
+          <p>
+            Published championship after round{" "}
+            {valid ? championship.round : "unavailable"} is unaffected by
+            analysis filters. Selected {sessionType} result points are not
+            championship points.
+          </p>
           <p>
             Only selected sessions and filters contribute result totals. Other
             sessions and unpublished records are excluded; missing values are

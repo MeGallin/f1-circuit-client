@@ -5,7 +5,6 @@ import ArchiveQuestionResult from "../components/ArchiveQuestionResult";
 import {
   ActionLink,
   Button,
-  EmptyState,
   ErrorState,
   Input,
   PageHeading,
@@ -14,6 +13,7 @@ import {
   Skeleton,
   SourceNote,
   StatusBadge,
+  TextLink,
 } from "../components/ui";
 import EntityPicker from "../components/EntityPicker";
 import { useSearchParams } from "react-router-dom";
@@ -36,7 +36,7 @@ const questionExamples = [
   "Who has the most podium finishes in position 3?",
   "Which constructor scored the most points in 2023?",
   "How many races did Max Verstappen win in 2023?",
-  "Who won the 2000 World Championship?",
+  "Who won the 2021 Drivers’ Championship?",
   "Which circuit hosted the 2022 Italian Grand Prix?",
 ];
 
@@ -144,24 +144,13 @@ export default function Questions() {
   return (
     <>
       <PageHeading
-        eyebrow="ASK THE ARCHIVE"
         title="Ask the archive"
         icon={ChatCircleTextIcon}
         description={
-          <>
-            {enabled
-              ? "Ask a question in ordinary language. Answers are built from the published archive and show their evidence."
-              : "The optional question layer is not enabled. Use the archive’s direct, source-backed journeys instead."}
-            <span className="question-coverage-note">
-              Questions use published archive data and show its source coverage.
-            </span>
-            <span className="question-coverage-note">
-              Each question is independent. Include the names and period you
-              need; use the choices to clarify this question.
-            </span>
-          </>
+          enabled
+            ? "Ask one question at a time. Include names and dates where relevant. Answers show their sources."
+            : "The optional question layer is not enabled. Use the archive’s direct, source-backed journeys instead."
         }
-        actions={<ActionLink to="/explore">Explore the archive</ActionLink>}
       />
       {!enabled ? (
         <QuestionUnavailable />
@@ -290,25 +279,15 @@ export default function Questions() {
                 </div>
               </fieldset>
             </details>
+            <p className="muted question-archive-note">
+              Race results cover a rolling 20-season archive.{" "}
+              <TextLink
+                to={`/calendar${params.get("season") ? `?season=${encodeURIComponent(params.get("season"))}` : ""}`}
+              >
+                Check available seasons
+              </TextLink>
+            </p>
           </form>
-          <div className="question-output">
-            <EmptyState
-              title="Ready when you are"
-              description={
-                <>
-                  <span>
-                    The archive will interpret the question only after you
-                    submit it.
-                  </span>
-                  <span className="question-coverage-note">
-                    The published archive currently covers Formula 1 data from
-                    the 2000 season onward. Earlier seasons are not included at
-                    this stage.
-                  </span>
-                </>
-              }
-            />
-          </div>
         </Panel>
       ) : (
         <Panel
@@ -350,6 +329,11 @@ export default function Questions() {
             <SourceNote meta={query.data?.meta} />
           </div>
         </Panel>
+      )}
+      {enabled && (
+        <div className="question-secondary-actions">
+          <ActionLink to="/explore">Explore the archive</ActionLink>
+        </div>
       )}
     </>
   );

@@ -6,6 +6,23 @@ import { RaceResultTable, SessionNavigation } from "../src/pages/RaceDetail";
 import * as ui from "../src/components/ui";
 afterEach(cleanup);
 
+test("mobile event status uses compact type and preserves whole status words beside its icon", () => {
+  const css = readFileSync("src/design-system/race-mobile.css", "utf8");
+  expect(css).toMatch(
+    /\.race-summary \.metric:first-child strong\s*\{[^}]*font-size:\s*var\(--apex-type-section-size\)/s,
+  );
+  expect(css).toMatch(
+    /\.race-summary \.race-status\s*\{[^}]*flex-wrap:\s*wrap[^}]*gap:\s*var\(--apex-space-2\)[^}]*overflow-wrap:\s*normal/s,
+  );
+});
+
+test("mobile dataset controls fit complete option text using bounded menu-width tracks", () => {
+  const css = readFileSync("src/design-system/race-mobile.css", "utf8");
+  expect(css).toMatch(
+    /\.race-dataset-controls\s*\{[^}]*grid-template-columns:\s*repeat\(\s*auto-fit,\s*minmax\(\s*min\(100%,\s*var\(--apex-size-ui-menu-min-width\)\)/s,
+  );
+});
+
 test("UX-03 compact dataset chooser retains unavailable explanations and keyboard-native selection", () => {
   const onChange = vi.fn();
   render(

@@ -125,6 +125,7 @@ test("review: pending new season retains known seasons, not old eligible entitie
       <Analytics />
     </MemoryRouter>,
   );
+  fireEvent.click(screen.getByText("Filters", { selector: "strong" }));
   expect(screen.getByRole("combobox", { name: "Season" })).not.toBeDisabled();
   expect(screen.getByRole("combobox", { name: "Driver" })).toBeDisabled();
   expect(
@@ -387,6 +388,7 @@ test("qualifying comparison labels its published entry count rather than race st
 
 test("UX-08 invalid URL selection is explained, remains visible, and resets explicitly", () => {
   renderPage();
+  fireEvent.click(screen.getByText("Filters", { selector: "strong" }));
   expect(
     screen.getByText("No published entries for this selection"),
   ).toBeInTheDocument();

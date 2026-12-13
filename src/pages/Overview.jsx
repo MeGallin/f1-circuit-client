@@ -26,14 +26,19 @@ import "../styles/overview.css";
 import "../design-system/overview-focus.css";
 import "../design-system/home-fidelity.css";
 import SeasonUnavailable from "../features/season/SeasonUnavailable";
+import { SeasonToolbar } from "../components/SeasonToolbar";
 
-function SeasonOverview({ year, seasons }) {
+function SeasonOverview({ year, seasons, seasonControl }) {
   const query = useGetSeasonSummaryQuery({ year });
-  const data = query.currentData;
+  const data =
+    query.currentData?.summary?.season?.year === year
+      ? query.currentData
+      : undefined;
   const summary = data?.summary;
   return (
     <>
       <SeasonDataRefresh
+        seasonControl={seasonControl}
         year={year}
         archiveIsFetching={query.isFetching}
         onArchiveRefresh={query.refetch}
@@ -70,6 +75,16 @@ export default function Overview() {
   const requested = params.get("season");
   const options = selectSeasonOptions(catalogue.currentData);
   const year = selectedSeason(catalogue.currentData?.items, requested);
+  const seasonControl = options.length ? (
+    <Select
+      label="Season"
+      value={year ? String(year) : ""}
+      onChange={(e) => setParams({ season: e.target.value })}
+      options={
+        year ? options : [{ value: "", label: "Choose a season" }, ...options]
+      }
+    />
+  ) : null;
   if (simulated)
     return (
       <>
@@ -94,43 +109,27 @@ export default function Overview() {
     );
   return (
     <>
-      <PageHeading
-        eyebrow="THE HISTORICAL ARCHIVE"
-        title="Season overview"
-        description="Results, context and the story behind each round."
-        icon={SquaresFourIcon}
-        actions={
-          options.length ? (
-            <Select
-              label="Season"
-              value={year ? String(year) : ""}
-              onChange={(e) => setParams({ season: e.target.value })}
-              options={
-                year
-                  ? options
-                  : [{ value: "", label: "Choose a season" }, ...options]
-              }
-            />
-          ) : null
-        }
-      />
+      <PageHeading title="Season overview" icon={SquaresFourIcon} />
       <DataBoundary query={catalogue}>
         {catalogue.currentData &&
           (year &&
           catalogue.currentData.items.some((season) => season.year === year) ? (
             <SeasonOverview
-              key={year}
               year={year}
               seasons={catalogue.currentData.items}
+              seasonControl={seasonControl}
             />
           ) : (
             <>
-              {year === runtimeYear() && (
+              {year === runtimeYear() ? (
                 <SeasonDataRefresh
+                  seasonControl={seasonControl}
                   year={year}
                   archiveIsFetching={catalogue.isFetching}
                   onArchiveRefresh={catalogue.refetch}
                 />
+              ) : (
+                <SeasonToolbar selector={seasonControl} />
               )}
               <Panel title="Season selection">
                 <SeasonUnavailable

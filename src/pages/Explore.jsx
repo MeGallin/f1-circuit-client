@@ -202,9 +202,7 @@ export default function Explore() {
   return (
     <>
       <PageHeading
-        eyebrow="EXPLORE THE ARCHIVE"
         title="Explore the archive"
-        description="Find published drivers, constructors, circuits, events and seasons from the historical archive."
         icon={MagnifyingGlassIcon}
         actions={
           <div className="explore-page-actions">
@@ -214,14 +212,16 @@ export default function Explore() {
           </div>
         }
       />
-      <Panel title="Search the archive" icon={MagnifyingGlassIcon}>
+      <Panel
+        title="Search the archive"
+        icon={MagnifyingGlassIcon}
+        className="explore-search-panel"
+      >
         <p className="explore-search-note">
-          Search the published archive by name or keyword. Results are not
-          limited to a season
+          Search covers all seasons.
           {params.get("season")
-            ? `; ${params.get("season")} is your browsing context`
+            ? ` ${params.get("season")} is your browsing context.`
             : ""}
-          .
         </p>
         <form key={queryText} className="explore-search-form" onSubmit={submit}>
           <Input
@@ -232,7 +232,7 @@ export default function Explore() {
             maxLength={100}
             minLength={2}
             required
-            placeholder="e.g. Hamilton, Silverstone or 2008"
+            placeholder="e.g. Hamilton or Monza"
           />
           <div className="explore-search-actions">
             <Button type="submit" disabled={search.isFetching}>
@@ -261,12 +261,7 @@ export default function Explore() {
         >
           {!hasSearch ? (
             <div className="explore-idle-state">
-              <h3>Find a published archive item</h3>
-              <p>
-                Search for a person, team, place, race or season. Choose a
-                result type when you want to narrow the list before you open a
-                profile or event.
-              </p>
+              <p>Type at least two characters to search.</p>
             </div>
           ) : queryText.length < 2 ? (
             <EmptyState

@@ -1,5 +1,6 @@
-import { APEX_ICONS } from "../design-system/apex.tokens";
-import { useEffect, useState, useRef } from "react";
+import { APEX_ICONS, APEX_SIZES } from "../design-system/apex.tokens";
+import { useEffect, useState, useRef, useCallback } from "react";
+import usePopoverDismiss from "./usePopoverDismiss";
 import { TimeDisplayPreference } from "./ScheduleTime";
 import { useSelector, useDispatch } from "react-redux";
 import { setTheme } from "../app/store";
@@ -15,6 +16,9 @@ import {
   ChatCircleTextIcon,
   ChartLineUpIcon,
   DotsThreeIcon,
+  SlidersHorizontalIcon,
+  CaretDownIcon,
+  CaretUpIcon,
 } from "@phosphor-icons/react";
 import { Select } from "./ui";
 import { runtimeYear } from "../features/season/selectors";
@@ -52,6 +56,7 @@ export function routeTitle(pathname) {
 export function Navigation({ mobile = false, onHeight }) {
   const nav = useRef(null);
   const moreTrigger = useRef(null);
+  const moreRoot = useRef(null);
   useEffect(() => {
     if (!mobile || !onHeight || !nav.current) return;
     let mounted = true;
@@ -72,6 +77,8 @@ export function Navigation({ mobile = false, onHeight }) {
     };
   }, [mobile, onHeight]);
   const [moreOpen, setMoreOpen] = useState(false);
+  const closeMore = useCallback(() => setMoreOpen(false), []);
+  usePopoverDismiss(moreRoot, moreTrigger, moreOpen, closeMore);
   const { search, pathname } = useLocation();
   const sourceParams = new URLSearchParams(search);
   let eventId = sourceParams.get("event");
@@ -112,24 +119,23 @@ export function Navigation({ mobile = false, onHeight }) {
   );
   const link = ({ to, label, icon: Icon }, onClick) => (
     <NavLink end={to === "/"} key={to} to={target(to)} onClick={onClick}>
-      <Icon aria-hidden size={APEX_ICONS.navigation} weight="regular" />
-      <span>{label}</span>
+      {({ isActive }) => (
+        <>
+          <Icon
+            aria-hidden
+            size={APEX_ICONS.navigation}
+            weight={mobile && isActive ? "fill" : "regular"}
+          />
+          <span>{label}</span>
+        </>
+      )}
     </NavLink>
   );
   if (mobile)
     return (
       <nav ref={nav} aria-label="Mobile navigation" className="mobile-nav">
         {primaryNavigation.map((item) => link(item, () => setMoreOpen(false)))}
-        <div
-          className="nav-more"
-          onKeyDown={(event) => {
-            if (!moreOpen || event.key !== "Escape" || event.defaultPrevented)
-              return;
-            event.preventDefault();
-            setMoreOpen(false);
-            moreTrigger.current?.focus({ preventScroll: true });
-          }}
-        >
+        <div ref={moreRoot} className="nav-more">
           <button
             ref={moreTrigger}
             className={
@@ -143,7 +149,7 @@ export function Navigation({ mobile = false, onHeight }) {
             <DotsThreeIcon
               aria-hidden
               size={APEX_ICONS.navigation}
-              weight="regular"
+              weight={isSecondaryActive ? "fill" : "regular"}
             />
             <span>More</span>
           </button>
@@ -161,6 +167,36 @@ export function Navigation({ mobile = false, onHeight }) {
     <nav aria-label="Main navigation" className="rail-nav">
       {navigation.map((item) => link(item))}
     </nav>
+  );
+}
+function DisplayPreferences() {
+  const root = useRef(null);
+  const trigger = useRef(null);
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  usePopoverDismiss(root, trigger, open, close);
+  return (
+    <details ref={root} className="display-preferences" open={open}>
+      <summary
+        ref={trigger}
+        onClick={(event) => {
+          event.preventDefault();
+          setOpen((value) => !value);
+        }}
+      >
+        <SlidersHorizontalIcon aria-hidden size={APEX_SIZES.iconSmall} />
+        <span>Display</span>
+        {open ? (
+          <CaretUpIcon aria-hidden size={APEX_SIZES.iconSmall} />
+        ) : (
+          <CaretDownIcon aria-hidden size={APEX_SIZES.iconSmall} />
+        )}
+      </summary>
+      <div className="display-preferences-body">
+        <ThemeSelect />
+        <TimeDisplayPreference />
+      </div>
+    </details>
   );
 }
 export function ThemeSelect() {
@@ -257,18 +293,17 @@ export default function AppShell({ children }) {
       <div className="workspace">
         <header className="topbar">
           <Link to={home} className="mobile-brand">
-            F1 CIRCUIT
+            <FlagCheckeredIcon
+              weight="fill"
+              size={APEX_SIZES.iconLarge}
+              aria-hidden
+            />
+            <span>F1 CIRCUIT</span>
           </Link>
           <span className="topbar-context">FORMULA 1 / HISTORICAL DATA</span>
           <span className="topbar-note">The race, in detail.</span>
           <div className="mobile-theme">
-            <details className="display-preferences">
-              <summary>Display</summary>
-              <div className="display-preferences-body">
-                <ThemeSelect />
-                <TimeDisplayPreference />
-              </div>
-            </details>
+            <DisplayPreferences />
           </div>
         </header>
         <main id="main" className="page" tabIndex={-1}>

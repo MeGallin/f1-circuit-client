@@ -96,7 +96,9 @@ export function PageHeading({
   icon: Icon,
 }) {
   return (
-    <header className="page-heading">
+    <header
+      className={`page-heading${eyebrow ? "" : " page-heading--compact"}`}
+    >
       <div className={Icon ? "page-heading-copy" : undefined}>
         {Icon && (
           <Icon

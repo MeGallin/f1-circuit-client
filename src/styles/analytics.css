@@ -1,6 +1,79 @@
 .analytics-page {
   min-width: 0;
 }
+.analytics-page.entity-stack > .page-heading {
+  padding-bottom: 0;
+}
+.analytics-page .analytics-scope-summary-heading {
+  margin-bottom: calc(var(--apex-space-4) - var(--apex-space-3));
+}
+.analytics-filter-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--apex-space-4);
+  list-style: none;
+}
+.analytics-filter-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.analytics-filter-disclosure > summary > svg {
+  flex-shrink: 0;
+  color: var(--apex-color-accent-text);
+}
+.analytics-filter-summary-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--apex-space-2) var(--apex-space-4);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.analytics-filter-summary-copy > .muted {
+  font-size: var(--apex-type-caption-size);
+  font-weight: var(--apex-type-body-weight);
+}
+.analytics-filter-disclosure[open] > summary {
+  border-bottom: var(--apex-shape-border) solid var(--apex-color-line);
+}
+.analytics-filter-disclosure[open] .analytics-filter-caret {
+  transform: rotate(180deg);
+}
+.analytics-page .analytics-scope-summary-values {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.analytics-scope-leader {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  gap: var(--apex-space-2);
+  min-width: 0;
+}
+.analytics-scope-leader small {
+  display: block;
+  color: var(--apex-color-muted);
+  font-size: var(--apex-type-caption-size);
+}
+.analytics-scope-leader-score {
+  font-family: var(--apex-font-display);
+  font-size: var(--apex-type-subheading-size);
+  font-weight: var(--apex-type-subheading-weight);
+  line-height: var(--apex-type-subheading-line);
+  font-variant-numeric: tabular-nums;
+}
+.analytics-scope-selected-results {
+  grid-column: 1 / -1;
+  border-top: var(--apex-shape-border) solid var(--apex-color-line);
+  padding-block: var(--apex-space-4);
+}
+@media (max-width: 767px) {
+  .analytics-page .analytics-scope-body {
+    padding: var(--apex-space-6);
+  }
+  .analytics-scope-summary-links > .button--quiet {
+    padding-inline: var(--apex-space-4);
+  }
+}
 .analytics-page > * {
   width: 100%;
   min-width: 0;

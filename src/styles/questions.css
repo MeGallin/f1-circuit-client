@@ -93,9 +93,7 @@
   gap: var(--apex-space-5);
   flex-wrap: wrap;
 }
-.question-coverage-note {
-  display: block;
-  margin-top: var(--apex-space-3);
+.question-archive-note {
   font-size: var(--apex-type-caption-size);
 }
 .question-result-message {
@@ -199,7 +197,9 @@
 }
 .question-values > div {
   display: grid;
-  grid-template-columns: minmax(var(--apex-size-ui-question-label-min-width), 0.4fr) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(var(--apex-size-ui-question-label-min-width), 0.4fr)
+    minmax(0, 1fr);
   gap: var(--apex-space-5);
   padding-block: var(--apex-space-4);
   border-bottom: var(--apex-shape-border) solid var(--apex-color-line);
@@ -247,4 +247,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--apex-space-5);
+}
+.question-secondary-actions {
+  margin-top: var(--apex-space-6);
 }

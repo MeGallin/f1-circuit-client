@@ -61,14 +61,14 @@ test("archive details use readable championship and coverage labels", async () =
     expect(screen.queryByText(raw)).not.toBeInTheDocument();
 });
 
-function mount() {
+function mount(route = "/questions") {
   const store = configureStore({
     reducer: { [archiveApi.reducerPath]: archiveApi.reducer },
     middleware: (g) => g().concat(archiveApi.middleware),
   });
   return render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={["/questions"]}>
+      <MemoryRouter initialEntries={[route]}>
         <Routes>
           <Route path="/questions" element={<Questions />} />
         </Routes>
@@ -76,6 +76,36 @@ function mount() {
     </Provider>,
   );
 }
+
+test("idle composer has rolling archive guidance and no stale season example or redundant empty card", () => {
+  mount();
+  expect(screen.queryByText(/2000 season onward/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("option", { name: /2000 World Championship/ }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText("Ready when you are")).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("option", {
+      name: "Who won the 2021 Drivers’ Championship?",
+    }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("Race results cover a rolling 20-season archive."),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("link", { name: "Check available seasons" }),
+  ).toHaveAttribute("href", "/calendar");
+});
+
+test("available seasons link retains the active season context without a new request", () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  mount("/questions?season=2024");
+  expect(
+    screen.getByRole("link", { name: "Check available seasons" }),
+  ).toHaveAttribute("href", "/calendar?season=2024");
+  expect(fetch).not.toHaveBeenCalled();
+});
 
 test("question form toggles to an answer result and resets to the form", async () => {
   vi.stubEnv("VITE_ENABLE_QUESTION_LAYER", "true");
@@ -176,7 +206,10 @@ test("question form toggles to an answer result and resets to the form", async (
   expect(
     screen.queryByText("Lewis Hamilton has 0.50 wins in the archive."),
   ).not.toBeInTheDocument();
-  expect(await screen.findByText("Ready when you are")).toBeInTheDocument();
+  expect(await screen.findByRole("textbox", { name: "Question" })).toHaveValue(
+    "",
+  );
+  expect(screen.getByRole("textbox", { name: "Question" })).toHaveFocus();
 });
 
 test("question clarification stays explicit and offers supplied choices", async () => {
@@ -243,7 +276,7 @@ test("question capability is available before any submission", () => {
   expect(screen.getByPlaceholderText(/Ask about a race/)).toBeInTheDocument();
   expect(
     screen.getByText(
-      "Questions use published archive data and show its source coverage.",
+      "Ask one question at a time. Include names and dates where relevant. Answers show their sources.",
     ),
   ).toBeInTheDocument();
 });
@@ -278,7 +311,24 @@ test("clarification choices preserve the submitted wording and send only canonic
     }),
   );
   mount();
-  expect(screen.getByText(/Each question is independent/)).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      "Ask one question at a time. Include names and dates where relevant. Answers show their sources.",
+    ),
+  ).toBeInTheDocument();
+  expect(
+    screen
+      .getByRole("button", { name: "Ask question" })
+      .compareDocumentPosition(screen.getByText("Add context")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    screen
+      .getByText("Explore the archive")
+      .compareDocumentPosition(
+        screen.getByRole("button", { name: "Ask question" }),
+      ) & Node.DOCUMENT_POSITION_PRECEDING,
+  ).toBeTruthy();
   await userEvent.type(
     screen.getByLabelText("Question"),
     "When was Schumacher's last race?",
@@ -336,9 +386,7 @@ test("example selector fills the composer without submitting", async () => {
     screen.getByText("Add context").closest("details"),
   ).not.toHaveAttribute("open");
   expect(
-    screen.getByText(
-      "The published archive currently covers Formula 1 data from the 2000 season onward. Earlier seasons are not included at this stage.",
-    ),
+    screen.getByText("Race results cover a rolling 20-season archive."),
   ).toBeInTheDocument();
 });
 
@@ -370,7 +418,10 @@ test("loading switches to a focused result view with a clear action", async () =
   const clearButton = screen.getByRole("button", { name: "Clear question" });
   clearButton.focus();
   await userEvent.keyboard("{Enter}");
-  expect(await screen.findByText("Ready when you are")).toBeInTheDocument();
+  expect(await screen.findByRole("textbox", { name: "Question" })).toHaveValue(
+    "",
+  );
+  expect(screen.getByRole("textbox", { name: "Question" })).toHaveFocus();
   expect(screen.getByLabelText("Question")).toBeInTheDocument();
   resolveRequest(
     new Response(
@@ -389,12 +440,17 @@ test("loading switches to a focused result view with a clear action", async () =
 
 test("clearing a pending question aborts its request and restores composer focus", async () => {
   let requestSignal;
-  vi.stubGlobal("fetch", vi.fn((request) => {
-    requestSignal = request.signal;
-    return new Promise((resolve) => {
-      request.signal.addEventListener("abort", () => resolve(new Response("{}")));
-    });
-  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((request) => {
+      requestSignal = request.signal;
+      return new Promise((resolve) => {
+        request.signal.addEventListener("abort", () =>
+          resolve(new Response("{}")),
+        );
+      });
+    }),
+  );
   mount();
   await userEvent.type(screen.getByLabelText("Question"), "Who won in 2023?");
   await userEvent.click(screen.getByRole("button", { name: "Ask question" }));
@@ -407,18 +463,27 @@ test("clearing a pending question aborts its request and restores composer focus
 
 test("transport retry retains the original question and submitted optional year", async () => {
   const bodies = [];
-  vi.stubGlobal("fetch", vi.fn(async (request) => {
-    bodies.push(await request.json());
-    return new Response(JSON.stringify({ message: "unavailable" }), {
-      status: 503, headers: { "Content-Type": "application/json" },
-    });
-  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (request) => {
+      bodies.push(await request.json());
+      return new Response(JSON.stringify({ message: "unavailable" }), {
+        status: 503,
+        headers: { "Content-Type": "application/json" },
+      });
+    }),
+  );
   mount();
-  await userEvent.type(screen.getByLabelText("Question"), "How many wins for Verstappen?");
+  await userEvent.type(
+    screen.getByLabelText("Question"),
+    "How many wins for Verstappen?",
+  );
   await userEvent.click(screen.getByText("Add context"));
   await userEvent.type(screen.getByLabelText("Season year"), "2023");
   await userEvent.click(screen.getByRole("button", { name: "Ask question" }));
-  await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Try again" }),
+  );
   await waitFor(() => expect(bodies).toHaveLength(2));
   expect(bodies[1]).toEqual(bodies[0]);
   expect(bodies[1].text).toBe("How many wins for Verstappen?");
@@ -429,14 +494,32 @@ test("transport retry retains the original question and submitted optional year"
 
 test("a late cleared response cannot replace the next question", async () => {
   let releaseOld;
-  const response = (answer) => new Response(JSON.stringify({ data: { questionResult: {
-    status: "answered", values: { answer }, evidenceIds: [],
-  } }, meta: { snapshotId: "fixture" } }), { headers: { "Content-Type": "application/json" } });
+  const response = (answer) =>
+    new Response(
+      JSON.stringify({
+        data: {
+          questionResult: {
+            status: "answered",
+            values: { answer },
+            evidenceIds: [],
+          },
+        },
+        meta: { snapshotId: "fixture" },
+      }),
+      { headers: { "Content-Type": "application/json" } },
+    );
   let calls = 0;
-  vi.stubGlobal("fetch", vi.fn(() => {
-    calls++;
-    return calls === 1 ? new Promise((resolve) => { releaseOld = resolve; }) : Promise.resolve(response("New answer"));
-  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => {
+      calls++;
+      return calls === 1
+        ? new Promise((resolve) => {
+            releaseOld = resolve;
+          })
+        : Promise.resolve(response("New answer"));
+    }),
+  );
   mount();
   await userEvent.type(screen.getByLabelText("Question"), "Old question");
   await userEvent.click(screen.getByRole("button", { name: "Ask question" }));
@@ -446,7 +529,9 @@ test("a late cleared response cannot replace the next question", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Ask question" }));
   expect(await screen.findByText("New answer")).toBeInTheDocument();
   releaseOld(response("Stale answer"));
-  await waitFor(() => expect(screen.getByText("New answer")).toBeInTheDocument());
+  await waitFor(() =>
+    expect(screen.getByText("New answer")).toBeInTheDocument(),
+  );
   expect(screen.queryByText("Stale answer")).not.toBeInTheDocument();
   expect(screen.getByText("New question")).toBeInTheDocument();
 });
@@ -477,7 +562,10 @@ test("request errors switch to the result view and can be cleared", async () => 
     screen.getByRole("button", { name: "Clear question" }),
   ).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Clear question" }));
-  expect(await screen.findByText("Ready when you are")).toBeInTheDocument();
+  expect(await screen.findByRole("textbox", { name: "Question" })).toHaveValue(
+    "",
+  );
+  expect(screen.getByRole("textbox", { name: "Question" })).toHaveFocus();
 });
 
 test("unavailable answers stay explicit and can be cleared", async () => {
@@ -521,7 +609,10 @@ test("unavailable answers stay explicit and can be cleared", async () => {
     screen.getByRole("button", { name: "Clear question" }),
   ).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Clear question" }));
-  expect(await screen.findByText("Ready when you are")).toBeInTheDocument();
+  expect(await screen.findByRole("textbox", { name: "Question" })).toHaveValue(
+    "",
+  );
+  expect(screen.getByRole("textbox", { name: "Question" })).toHaveFocus();
 });
 
 test("failed answers show a concrete rewording suggestion", async () => {

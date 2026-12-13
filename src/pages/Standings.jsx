@@ -441,11 +441,7 @@ export default function Standings() {
   };
   return (
     <div className="standing-page">
-      <PageHeading
-        eyebrow="THE CHAMPIONSHIP PICTURE"
-        title="Season standings"
-        icon={RankingIcon}
-      />
+      <PageHeading title="Season standings" icon={RankingIcon} />
       {simulated ? (
         <Panel title="Development state review">
           <p className="standing-note">
@@ -475,7 +471,7 @@ export default function Standings() {
                 seasons={catalogue.currentData.items}
               />
             ) : (
-              <Panel title="Championship standings" icon={RankingIcon}>
+              <Panel aria-label="Championship standings">
                 <Tabs
                   label="Championship type"
                   items={kinds}

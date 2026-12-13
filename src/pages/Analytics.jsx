@@ -1,8 +1,10 @@
 import { APEX_ICONS } from "../design-system/apex.tokens";
+import apexTokens from "../design-system/apex.tokens.json";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   CalendarBlankIcon,
+  CaretDownIcon,
   ChartLineUpIcon,
   DatabaseIcon,
   FlagCheckeredIcon,
@@ -228,6 +230,14 @@ function StatStrip({ stats }) {
 function FilterBar({ dashboard, params, setParams, pending = false }) {
   const filters = dashboard?.filters || {};
   const options = dashboard?.filterOptions || {};
+  const season =
+    params.get("season") || String(filters.season || runtimeYear());
+  const seasons = (options.seasons || []).map((item) => ({
+    value: String(item.year),
+    label: item.name || String(item.year),
+  }));
+  if (!seasons.some((item) => item.value === season))
+    seasons.push({ value: season, label: season });
   const selectionOptions = (key, entities, allLabel) => {
     const selected = params.get(key) || "";
     return [
@@ -245,11 +255,8 @@ function FilterBar({ dashboard, params, setParams, pending = false }) {
     <div className="analytics-filters">
       <Select
         label="Season"
-        value={params.get("season") || String(filters.season || "")}
-        options={(options.seasons || []).map((item) => ({
-          value: String(item.year),
-          label: item.name,
-        }))}
+        value={season}
+        options={seasons}
         onChange={(event) => update("season", event.target.value)}
       />
       <Select
@@ -294,6 +301,41 @@ function FilterBar({ dashboard, params, setParams, pending = false }) {
       />
     </div>
   );
+}
+
+/** Derive visible restrictions from the current URL and matching response only. */
+function filterContext(request, options = {}, pending = false) {
+  const parts = [
+    String(request.season),
+    request.sessionType[0].toUpperCase() + request.sessionType.slice(1),
+  ];
+  for (const [key, optionKey, label] of [
+    ["driverIds", "drivers", "driver"],
+    ["constructorIds", "constructors", "constructor"],
+    ["circuitIds", "circuits", "circuit"],
+  ]) {
+    const names = [];
+    let missing = 0;
+    for (const id of request[key]) {
+      const entity = options[optionKey]?.find((item) => item.id === id);
+      if (entity?.name) names.push(entity.name);
+      else missing += 1;
+    }
+    if (names.length)
+      parts.push(
+        `${label[0].toUpperCase() + label.slice(1)}: ${names.join(", ")}`,
+      );
+    if (missing)
+      parts.push(
+        `${analyticsCount(missing, label)} ${pending ? "labels pending" : "labels unavailable"}`,
+      );
+  }
+  if (request.fromRound || request.toRound)
+    parts.push(
+      `Rounds ${request.fromRound || "first"}–${request.toRound || "latest"}`,
+    );
+  if (request.snapshotId) parts.push("Pinned publication");
+  return parts.join(" · ");
 }
 
 function Comparison({ data }) {
@@ -368,8 +410,61 @@ function Comparison({ data }) {
   );
 }
 
+function PrimaryAnalysisCharts({ dashboard, sessionType }) {
+  const qualifyingFirst =
+    sessionType === "qualifying" && dashboard.qualifyingVsFinish.length > 0;
+  const pointsPanel = (
+    <Panel
+      className={qualifyingFirst ? undefined : "analytics-primary-chart"}
+      title="Selected-result points progression"
+      eyebrow="FILTERED RESULTS"
+      icon={ChartLineUpIcon}
+    >
+      <p className="muted analytics-panel-scope-note">
+        {sessionType} results only; not championship standings. Missing
+        session/points records remain unavailable.
+      </p>
+      <PointsProgressionChart data={dashboard.pointsProgression} />
+    </Panel>
+  );
+  const qualifyingPanel = (
+    <Panel
+      className={qualifyingFirst ? "analytics-primary-chart" : undefined}
+      title="Qualifying versus finish"
+      eyebrow="FILTERED SESSION POSITIONS"
+      icon={GaugeIcon}
+    >
+      <p className="muted analytics-panel-scope-note">Selected result scope</p>
+      {dashboard.qualifyingVsFinish.length ? (
+        <QualifyingVsFinishChart rows={dashboard.qualifyingVsFinish} />
+      ) : (
+        <EmptyState
+          title="No paired qualifying data"
+          description="The selected publication does not contain both qualifying and race positions for this slice."
+        />
+      )}
+    </Panel>
+  );
+  return qualifyingFirst ? (
+    <>
+      {qualifyingPanel}
+      {pointsPanel}
+    </>
+  ) : (
+    <>
+      {pointsPanel}
+      {qualifyingPanel}
+    </>
+  );
+}
+
 export default function Analytics() {
   const [contextOpen, setContextOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(
+    () =>
+      window.matchMedia?.(`(min-width: ${apexTokens.breakpoints.tablet}px)`)
+        .matches ?? false,
+  );
   const [params, setParams] = useSearchParams();
   const request = buildAnalyticsRequest(params);
   const { season, driverIds } = request;
@@ -446,22 +541,26 @@ export default function Analytics() {
       ].filter(Boolean);
   return (
     <div className="entity-stack analytics-page">
-      <PageHeading
-        eyebrow="PERFORMANCE ANALYTICS"
-        title="Performance Analytics"
-        description="Read the published archive as a season-wide performance story: points progression, qualifying pace, team contribution, and circuit patterns."
-        icon={ChartLineUpIcon}
-        actions={
-          <ActionLink variant="quiet" to={`/explore?season=${season}`}>
-            Explore the archive
-          </ActionLink>
-        }
-      />
-      <Panel
-        title="Shape the view"
-        eyebrow="ARCHIVE FILTERS"
-        icon={SlidersHorizontalIcon}
+      <PageHeading title="Performance Analytics" icon={ChartLineUpIcon} />
+      <details
+        className="analytics-context-disclosure analytics-filter-disclosure"
+        open={filtersOpen}
+        onToggle={(event) => setFiltersOpen(event.currentTarget.open)}
       >
+        <summary>
+          <SlidersHorizontalIcon size={APEX_ICONS.action} aria-hidden />
+          <span className="analytics-filter-summary-copy">
+            <strong>Filters</strong>
+            <span className="muted">
+              {filterContext(request, dashboard?.filterOptions, !dashboard)}
+            </span>
+          </span>
+          <CaretDownIcon
+            className="analytics-filter-caret"
+            size={APEX_ICONS.action}
+            aria-hidden
+          />
+        </summary>
         <FilterBar
           dashboard={filterDashboard}
           params={params}
@@ -475,7 +574,7 @@ export default function Analytics() {
           Empty values mean the archive does not publish that record, not that
           it is zero.
         </p>
-      </Panel>
+      </details>
       <DataBoundary
         query={dashboardQuery}
         onRetry={dashboardQuery.refetch}
@@ -520,38 +619,10 @@ export default function Analytics() {
                 </p>
               </AnalyticsScopeSummary>
               <div className="analytics-chart-grid">
-                <Panel
-                  className="analytics-primary-chart"
-                  title="Selected-result points progression"
-                  eyebrow="FILTERED RESULTS"
-                  icon={ChartLineUpIcon}
-                >
-                  <p className="muted analytics-panel-scope-note">
-                    {request.sessionType} results only; not championship
-                    standings. Missing session/points records remain
-                    unavailable.
-                  </p>
-                  <PointsProgressionChart data={dashboard.pointsProgression} />
-                </Panel>
-                <Panel
-                  title="Qualifying versus finish"
-                  eyebrow="FILTERED SESSION POSITIONS"
-                  icon={GaugeIcon}
-                >
-                  <p className="muted analytics-panel-scope-note">
-                    Selected result scope
-                  </p>
-                  {dashboard.qualifyingVsFinish.length ? (
-                    <QualifyingVsFinishChart
-                      rows={dashboard.qualifyingVsFinish}
-                    />
-                  ) : (
-                    <EmptyState
-                      title="No paired qualifying data"
-                      description="The selected publication does not contain both qualifying and race positions for this slice."
-                    />
-                  )}
-                </Panel>
+                <PrimaryAnalysisCharts
+                  dashboard={dashboard}
+                  sessionType={request.sessionType}
+                />
                 <Panel
                   title="Selected-result constructor contribution"
                   eyebrow="TEAM PERFORMANCE"

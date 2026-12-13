@@ -37,8 +37,8 @@
   padding: var(--apex-space-8) var(--apex-page-gutter);
 }
 .page-heading {
-  gap: var(--apex-space-6);
-  padding-bottom: var(--apex-space-9);
+  gap: var(--apex-space-4);
+  padding-bottom: var(--apex-space-6);
 }
 .page-heading-copy {
   display: flex;
@@ -62,8 +62,18 @@
   letter-spacing: var(--apex-size-ui-page-eyebrow-tracking);
 }
 .page-description {
-  margin-top: var(--apex-space-5);
+  margin-top: var(--apex-space-3);
   max-width: 65ch;
+}
+.page-heading--compact h1 {
+  margin-top: 0;
+}
+.page-heading--compact .page-heading-icon {
+  margin-top: 0;
+  align-self: start;
+  height: calc(
+    var(--apex-type-title-mobile-size) * var(--apex-type-title-mobile-line)
+  );
 }
 .muted {
   color: var(--apex-color-muted);
@@ -589,7 +599,17 @@ summary {
   position: absolute;
   right: 0;
   bottom: calc(100% + var(--apex-space-3));
-  min-width: var(--apex-size-ui-menu-min-width);
+  min-width: 0;
+  width: var(--apex-size-ui-menu-min-width);
+  max-width: calc(100vw - 2 * var(--apex-page-gutter));
+  max-height: max(
+    var(--apex-size-target),
+    calc(
+      100dvh - var(--apex-size-mobile-navigation-height) - 2 *
+        var(--apex-space-6)
+    )
+  );
+  overflow-y: auto;
   padding: var(--apex-space-3);
   display: grid;
   gap: var(--apex-space-2);
@@ -599,12 +619,14 @@ summary {
   box-shadow: var(--apex-color-shadow);
 }
 .nav-more-menu a {
+  min-height: var(--apex-size-target);
   display: flex;
   justify-content: flex-start;
   gap: var(--apex-space-3);
   padding: var(--apex-space-4);
   border-radius: var(--apex-shape-radius);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .nav-more-menu a:hover,
 .nav-more-menu a:focus-visible,
@@ -730,6 +752,11 @@ summary {
   }
   .page-heading h1 {
     font-size: var(--apex-type-title-size);
+  }
+  .page-heading--compact .page-heading-icon {
+    height: calc(
+      var(--apex-type-title-size) * var(--apex-type-title-mobile-line)
+    );
   }
   .footer {
     padding-bottom: var(--apex-space-9);

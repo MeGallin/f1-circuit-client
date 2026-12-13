@@ -201,7 +201,7 @@ test("Escape after tabbing beyond More keeps focus on the outside page control",
   expect(outside).toHaveFocus();
   await user.keyboard("{Escape}");
   expect(outside).toHaveFocus();
-  expect(more).toHaveAttribute("aria-expanded", "true");
+  expect(more).toHaveAttribute("aria-expanded", "false");
 });
 
 test("Escape handled by an outside dialog does not move focus back to More", async () => {
@@ -232,7 +232,7 @@ test("Escape handled by an outside dialog does not move focus back to More", asy
   await user.keyboard("{Escape}");
   expect(dialogEscape).toHaveBeenCalledOnce();
   expect(outside).toHaveFocus();
-  expect(more).toHaveAttribute("aria-expanded", "true");
+  expect(more).toHaveAttribute("aria-expanded", "false");
 });
 
 test("More respects an Escape already handled before its disclosure receives it", async () => {

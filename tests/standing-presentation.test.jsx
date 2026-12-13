@@ -160,6 +160,12 @@ test.each(["drivers", "constructors"])(
   "all %s calculation/source information lives in one collapsed footer after the standings",
   async (kind) => {
     const view = await page(kind);
+    expect(
+      screen.getByRole("region", { name: "Championship standings" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Championship standings" }),
+    ).not.toBeInTheDocument();
     const disclosures = view.container.querySelectorAll("details");
     expect(disclosures).toHaveLength(1);
     const footer = disclosures[0];

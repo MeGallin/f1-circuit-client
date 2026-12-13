@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowClockwiseIcon } from "@phosphor-icons/react";
-import { APEX_ICONS } from "../../design-system/apex.tokens";
-import { Button, StatusBadge } from "../../components/ui";
+import { StatusBadge } from "../../components/ui";
+import {
+  SeasonToolbar,
+  SeasonRefreshButton,
+} from "../../components/SeasonToolbar";
 import { useRefreshDataMutation } from "../../api/archiveApi";
 import { runtimeYear } from "./selectors";
 
@@ -67,7 +69,11 @@ export function refreshErrorMessage(error) {
 }
 
 export function SeasonDataRefresh(props) {
-  return <SeasonDataRefreshState key={props.year} {...props} />;
+  return (
+    <SeasonToolbar selector={props.seasonControl}>
+      <SeasonDataRefreshState key={props.year} {...props} />
+    </SeasonToolbar>
+  );
 }
 
 function SeasonDataRefreshState({
@@ -157,29 +163,27 @@ function SeasonDataRefreshState({
         : "neutral";
   return (
     <>
-      <div className="overview-toolbar">
-        <span>
-          {isCurrentSeason ? "Current season" : "Historical archive"} · {year}
+      {cooldown !== null && remainingMs > 0 ? (
+        <span
+          role="timer"
+          aria-live="off"
+          aria-label={`Refresh available in ${cooldownLabel(remainingMs)}`}
+        >
+          Refresh available in {cooldownLabel(remainingMs)}
         </span>
-        {cooldown !== null && remainingMs > 0 ? (
-          <span
-            role="timer"
-            aria-live="off"
-            aria-label={`Refresh available in ${cooldownLabel(remainingMs)}`}
-          >
-            Refresh available in {cooldownLabel(remainingMs)}
-          </span>
-        ) : (
-          <Button variant="quiet" onClick={refresh} disabled={busy}>
-            <ArrowClockwiseIcon aria-hidden size={APEX_ICONS.action} />
-            {busy
-              ? isCurrentSeason
-                ? "Checking source…"
-                : "Refreshing archive…"
-              : "Refresh data"}
-          </Button>
-        )}
-      </div>
+      ) : (
+        <SeasonRefreshButton
+          label="Refresh data"
+          onClick={refresh}
+          disabled={busy}
+        >
+          {busy
+            ? isCurrentSeason
+              ? "Checking source…"
+              : "Refreshing archive…"
+            : "Refresh data"}
+        </SeasonRefreshButton>
+      )}
       {feedback && feedback.type !== "cooldown" && (
         <p
           className="refresh-note"

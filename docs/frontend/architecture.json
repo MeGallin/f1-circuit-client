@@ -3,7 +3,7 @@
   "policyVersion": "2.2",
   "scope": "frontend",
   "projectKind": "existing",
-  "codyTaskId": "cody-frontend-maintenance-2026-12-04",
+  "codyTaskId": "cody-mobile-ux-2026-12-12",
   "stack": {
     "framework": "React",
     "language": "JavaScript"
@@ -21,13 +21,13 @@
   "officialGuidance": [
     {
       "url": "https://react.dev/reference/react/useRef",
-      "checkedOn": "2026-12-04",
+      "checkedOn": "2026-12-12",
       "version": "React19.3 documentation; installed versions recorded in package-lock.json",
       "appliesTo": "Navigation trigger ref and DOM focus in keyboard event handling; no ref reads/writes during render."
     },
     {
       "url": "https://react.dev/reference/react/useEffect",
-      "checkedOn": "2026-12-04",
+      "checkedOn": "2026-12-12",
       "version": "React19.3 documentation",
       "appliesTo": "Clean up document keydown listeners and root CSS custom property synchronization."
     },
@@ -85,9 +85,9 @@
     "state": "RTK Query in src/api/archiveApi.js owns fetched/cache state; app/store preferences owns theme. Component state owns More/failed image and local form drafts; derived selectors retain record context.",
     "data": "Publication IDs and dated records remain server-authoritative; tests use explicit synthetic fixtures. Do not mutate published/live data.",
     "api": "archiveApi uses fetchBaseQuery with credentials omit, bounded deadlines and safe response transforms; maintenance changes do not alter API contracts.",
-    "components": "ui.jsx owns shared native controls and panel/body patterns; AppShell owns navigation/focus; visuals.jsx owns country/layout visuals with source disclosures.",
-    "styles": "apex.tokens.json and keyed generators own base/extension tokens; reflow.css owns shared responsive focus/clearance. Existing styles/components.css owns silhouette width/max-height/object-fit.",
-    "navigation": "React Router owns URLs/context. AppShell focuses main on pathname changes; restore More only on Escape so normal navigation owns focus. Listener/root-style synchronization must clean up."
+    "components": "ui.jsx owns PageHeading/Panel/native controls. SeasonToolbar owns the common labelled season/refresh layout; route callers retain query/state/refresh authority. usePopoverDismiss owns nonmodal outside/focus/Escape dismissal with cleaned listeners. AppShell owns Display/More trigger state and measured navigation clearance.",
+    "styles": "Existing Apex JSON and generated tokens own values; components.css and reflow.css own shared hierarchy/navigation; season-toolbar.css owns responsive toolbar composition; schedule-time.css owns Display. Route styles remain scoped. Analytics keeps its route-specific styles; no dependency added.",
+    "navigation": "React Router owns URLs/context and NavLink isActive owns icon weight; AppShell focuses main on pathname changes. Nonmodal Escape restores trigger; outside pointer/focus dismisses without stealing destination focus. Measured fixed navigation clearance remains."
   },
   "rules": [
     {
@@ -164,8 +164,8 @@
     {
       "id": "format",
       "category": "format-check",
-      "command": "npm exec --offline -- prettier@3.10.1 --check src/components/AppShell.jsx src/components/visuals.jsx src/design-system/reflow.css src/styles/components.css tests/components.test.jsx tests/audit-enlarged-reflow.test.jsx tests/visuals.test.jsx docs/design/theme-decision.json docs/frontend/architecture.json",
-      "purpose": "Pinned cached Prettier3.10.1 default formatting for scoped changed source/tests/records; no project dependency or network.",
+      "command": "npm exec --offline -- prettier@3.10.1 --check src/components/AppShell.jsx src/components/ui.jsx src/components/usePopoverDismiss.js src/components/SeasonToolbar.jsx src/design-system/season-toolbar.css src/design-system/reflow.css src/design-system/race-mobile.css src/design-system/schedule-time.css src/features/season/SeasonDataRefresh.jsx src/pages/Overview.jsx src/pages/Calendar.jsx src/pages/Standings.jsx src/pages/Questions.jsx src/pages/Explore.jsx src/pages/Sources.jsx src/styles/components.css src/styles/entities.css src/styles/questions.css src/styles/calendar.css src/styles/overview.css tests/mobile-ux.test.jsx tests/questions.test.jsx tests/refresh-data.test.jsx tests/audit-race-mobile.test.jsx src/pages/Analytics.jsx src/features/analytics/components/AnalyticsScopeSummary.jsx src/styles/analytics.css tests/analytics-mobile.test.jsx tests/analytics-metric-scope.test.jsx tests/audit-analytics-density.test.jsx tests/standing-presentation.test.jsx tests/entities.test.jsx docs/design/theme-decision.json docs/frontend/architecture.json docs/DESIGN.md tests/components.test.jsx tests/mobile-season-focus.test.jsx tests/calendar.test.jsx",
+      "purpose": "Pinned cached formatter checks all changed combined source/tests/design/contract files without network or dependencies.",
       "configuration": ["docs/frontend/architecture.json", "package.json"],
       "coversRules": ["F07"],
       "capabilities": []
@@ -182,8 +182,8 @@
     {
       "id": "test",
       "category": "test",
-      "command": "npm test -- --maxWorkers=2 tests/components.test.jsx tests/audit-enlarged-reflow.test.jsx tests/visuals.test.jsx",
-      "purpose": "Scoped keyboard, document-scroll clearance lifecycle, responsive image dimension and render-time loading regressions; no provider calls.",
+      "command": "npm test -- --maxWorkers=2",
+      "purpose": "Entire client fixture suite covers shared consumers, Home/history/publication, questions/clarification/reset, standings, Race, Explore, Calendar and separate Analytics candidate. Fetch calls in fixtures are mocked; no actual provider/refresh POST.",
       "configuration": ["package.json", "vite.config.js", "tests/setup.js"],
       "coversRules": ["F10"],
       "capabilities": []
@@ -191,7 +191,7 @@
   ],
   "tests": {
     "applicable": true,
-    "reason": "Observable keyboard focus regressions, shared mobile clearance lifecycle and image dimensions/render-time loading need fixture coverage. Actual pixel bounds and Chrome warning are parent browser QA.",
+    "reason": "Shared shell, headings and controls affect every route; run full client suite after combined source freeze. Fail-first scoped tests verify dismissal, season controls, current retention copy and Race word wrapping. Parent owns actual browser geometry, keyboard and Light/Dark mobile/desktop acceptance.",
     "commandIds": ["test"]
   },
   "candidate": {
@@ -222,23 +222,20 @@
   },
   "deviations": [],
   "taskContext": {
-    "role": "Cody implementation; independent review and Chrome acceptance belong to parent-assigned roles",
+    "role": "Implementation source/check ownership; lead owns design and browser acceptance; Reviewy independently reviews the combined candidate.",
     "referencesRead": [
-      "Root and client AGENTS.md",
-      "../memory.md current checkpoint",
-      "docs/UI-CONSISTENCY.md",
-      "docs/DESIGN.md",
-      "docs/HOME-REFERENCE-FIDELITY.md",
-      "docs/CHECKPOINT.md",
-      "docs/LOCAL-QA.md",
-      "Host ROLE_PROFESSIONAL_STANDARDS.md routing to portable standards/ROLE_PROFESSIONAL_STANDARDS.md v2.4",
-      "Host FRONTEND_ENGINEERING_POLICY.md and portable standards/FRONTEND_ENGINEERING_POLICY.md v2.2",
-      "Host FRONTEND_THEME_POLICY.md, portable theme/reference policies and responsive layout check",
-      "Host SKILL_ASSIGNMENTS.md Cody section; original-design-system and responsive-design SKILL.md",
-      "Both pinned design indexes; real source/AppShell, visuals, shared CSS, callers, manifests, tests and validator templates"
+      "Host ROLE_PROFESSIONAL_STANDARDS, FRONTEND_ENGINEERING_POLICY, FRONTEND_THEME_POLICY, SKILL_ASSIGNMENTS Cody",
+      "Portable standards/ROLE_PROFESSIONAL_STANDARDS.md v2.4; standards/FRONTEND_ENGINEERING_POLICY.md v2.2",
+      "Portable design/FRONTEND_THEME_POLICY.md v2.5, DESIGN_REFERENCE_POLICY.md, RESPONSIVE_LAYOUT_CHECK.md, VISUAL_DESIGN_PRINCIPLES.md",
+      "Root/client AGENTS.md; ../memory.md current December entries",
+      "docs/UI-CONSISTENCY.md, DESIGN.md, HOME-REFERENCE-FIDELITY.md, ASK-PIPELINE-2026-11-04.md, CHECKPOINT.md, LOCAL-QA.md; season ribbon section4.5",
+      "docs/design/theme-decision.json and docs/frontend/architecture.json; actual source/configuration/manifest/callers/tests",
+      "original-design-system and responsive-design SKILL.md",
+      "Official React19.3 useEffect/useRef read2026-12-12",
+      "External before seven routes390/Home1440/Race320 and lead enlarged screenshots; lead-brief.md exact design delta"
     ],
-    "applicability": "Bounded existing Apex frontend maintenance: fail-first keyboard/image tests, cohesive shared ownership, token reuse, cleanup and parent rendered acceptance. No backend changes or release authority.",
-    "missingInputs": "Originally missing theme/architecture machine records are established here from actual project evidence. Independent final review/Chrome acceptance is separate; no runtime or billing identity is independently exposed.",
-    "cleanup": "No task browser, server, FileZilla connection, provider calls or live writes; preserve parent services/tabs. Tests/build only."
+    "applicability": "F01-F12 apply to shared controls, token reuse, cleaned external listeners, native semantics, local state, source correctness and meaningful fixture checks. Existing external Apex decision reused; lead considered both indexes. No backend or release authority.",
+    "missingInputs": "Independent Reviewy and rendered acceptance pending. Actual runtime/model/billing identity unavailable. Raw proof external as assigned; lead coordinates project-relative final quality-evidence links required by gate.",
+    "cleanup": "No task browser tabs, development service or FileZilla opened. Preserve user services/tabs/work; no actual API/provider/live writes."
   }
 }

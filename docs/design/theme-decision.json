@@ -63,9 +63,9 @@
   "context": {
     "audience": "Formula 1 historical archive readers",
     "primaryTasks": [
-      "Review season and race data",
-      "Navigate archive pages by keyboard",
-      "Inspect circuit layouts and analytics"
+      "Review seasons and races on narrow screens",
+      "Navigate archive routes and display preferences by keyboard",
+      "Search published records, ask independent sourced questions and inspect analytics"
     ],
     "density": "Existing data-dense Apex sports archive; preserve approved hierarchy and spacing.",
     "accessibility": [
@@ -102,26 +102,32 @@
     }
   ],
   "adaptations": [
-    "Retain the existing JavaScript/React custom Apex system and dependencies.",
-    "Use measured fixed mobile navigation height and Apex spacing for unobscured focus."
+    "Lead-specified mobile hierarchy/density delta within approved external Apex; preserve IBM Plex/Barlow, red and layered surfaces, all approved Home content and actions.",
+    "Compact shared heading/season toolbar; wrapping masthead, constrained scrollable nonmodal Display/More, token-only mobile current-route cues.",
+    "Ask rolling archive note has no hard-coded cutoff; Explore retains season scope and native filters."
   ],
   "components": [
-    "AppShell.Navigation owns mobile More state and Escape focus return.",
-    "CircuitSilhouette owns shared layout images; preserve source attribution, failure state and responsive sizing."
+    "PageHeading owns compact primary-route hierarchy while dynamic record eyebrows/descriptions remain.",
+    "AppShell owns mobile brand, Display/More dismissal and measured clearance; NavLink owns active semantics.",
+    "SeasonToolbar/SeasonRefreshButton share layout; Home refresh lifecycle and Calendar query remain route-owned.",
+    "Existing Questions composer/context/evidence/reset retained; separate Analytics implementation retains chart/data contracts."
   ],
   "layouts": [
-    "Preserve fixed mobile five-item navigation below768px; desktop rail remains unchanged.",
-    "Preserve Home composition and shared circuit image object-fit/max-height contract."
+    "Mobile-first masthead and primary tasks; Home first card target <=220px at390 requires parent measurement.",
+    "Shared labelled season/refresh toolbar wraps before clipping; mobile idle Refresh shortened per lead; desktop full labels.",
+    "Preserve approved Home cards, podium, countdown/history and desktop rail."
   ],
   "states": [
-    "More closed/open/Escape/link activation",
-    "Home after refresh keyboard navigation",
-    "Layout image render-time loading/unavailable and metadata absent"
+    "Display/More open/closed/Escape/outside pointer/focus/link and enlarged scrolling",
+    "Current/historical season selection; pending/cooldown/error/refresh and unavailable season fallback",
+    "Ask idle/pending/answer/clarification/error/reset/disabled/context; Explore idle/search/filter/loading/empty/error",
+    "Mobile Race completed status and winner; separate Analytics filter/scope/qualifying states"
   ],
   "acceptance": [
-    "Explore the calendar focus outline remains above fixed mobile navigation at390/320.",
-    "More Enter then Tab to Ask then Escape closes and returns focus to More.",
-    "Circuit images have valid dimension hints and preserve actual rendering. The small SVG starts loading when its card renders; native lazy loading was removed after parent Chrome reproduced warnings despite dimensions/aspect ratio.",
-    "Parent independently retests Light/Dark and representative desktop/shared consumers before acceptance."
+    "Parent independently verifies CSS320/360/375/390, tablet/desktop, Light/Dark and enlarged text on the final combined candidate.",
+    "Both popovers stay in viewport with reachable keyboard controls; Escape restores trigger and outside dismissal preserves destination focus.",
+    "Keep first Home card <=220px at390 and podium earlier without changing approved cards or history/countdown.",
+    "Primary routes remove redundant eyebrows/copy; Ask submit precedes optional context and has truthful rolling archive guidance.",
+    "No clipped native season label, Constructors tab or Race completed status; preserve semantic controls/context/action behavior."
   ]
 }

@@ -28,7 +28,6 @@ export default function Sources() {
   return (
     <>
       <PageHeading
-        eyebrow="BEHIND THE RECORD"
         title="Sources & coverage"
         description="Published provider status and retrieval history. A healthy provider does not imply complete event coverage."
         icon={DatabaseIcon}

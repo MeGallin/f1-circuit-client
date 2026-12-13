@@ -56,5 +56,40 @@
   }
   .apex-layout .topbar {
     flex-wrap: wrap;
+    min-height: calc(var(--apex-size-target) + 2 * var(--apex-space-4));
+    padding-block: var(--apex-space-4);
+    padding-inline: var(--apex-page-gutter);
+    gap: var(--apex-space-4);
+  }
+  .apex-layout .page {
+    padding-top: var(--apex-space-6);
+  }
+  .mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--apex-space-4);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mobile-theme {
+    margin-inline-start: auto;
+    max-width: 100%;
+  }
+  .mobile-brand svg {
+    flex: none;
+    color: var(--apex-color-accent);
+  }
+  .mobile-nav > a,
+  .nav-more-toggle {
+    position: relative;
+  }
+  .mobile-nav > a.active::before,
+  .nav-more-toggle.active::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--apex-space-4);
+    height: var(--apex-shape-active-indicator);
+    background: var(--apex-color-accent);
   }
 }

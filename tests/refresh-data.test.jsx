@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
 import { archiveApi } from "../src/api/archiveApi";
+import { Select } from "../src/components/ui";
 import {
   SeasonDataRefresh,
   refreshErrorMessage,
@@ -39,6 +40,30 @@ function makeStore() {
       getDefaultMiddleware().concat(archiveApi.middleware),
   });
 }
+
+test("season controls and refresh share one labelled toolbar without repeating the selected year", () => {
+  render(
+    <Provider store={makeStore()}>
+      <SeasonDataRefresh
+        year={2000}
+        seasonControl={
+          <Select
+            label="Season"
+            value="2000"
+            onChange={() => {}}
+            options={[{ value: "2000", label: "2000" }]}
+          />
+        }
+      />
+    </Provider>,
+  );
+  const selector = screen.getByRole("combobox", { name: "Season" });
+  const refresh = screen.getByRole("button", { name: "Refresh data" });
+  expect(selector.closest('[role="group"]')).toContainElement(refresh);
+  expect(
+    screen.queryByText(/Historical archive.*2000/),
+  ).not.toBeInTheDocument();
+});
 
 function outcome(status, extras = {}) {
   return {

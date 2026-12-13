@@ -1,5 +1,15 @@
 # Apex implementation
 
+## Lead-owned mobile polish delta — 12 December 2026
+
+The lead owns all visual/product decisions; implementation reuses the valid external Apex decision after lead consideration of both pinned indexes. This is a scoped modernization, not a new theme. All existing approved Home cards, identities, podium, countdown, history and record-owned data/actions remain authoritative.
+
+Documented lead decisions: compact primary H1/icon with no static eyebrow, retained dynamic record context; mobile masthead uses the rail's red filled checkered mark, labelled Display with sliders/caret and viewport-bounded opaque menus. Escape restores triggers; outside pointer/focus preserves destination focus. Active mobile cells use filled route icons and inset red indicators without changing navigation clearance. SeasonToolbar shares labelled season and bordered refresh controls, preserves feedback/cooldown and wraps before clipping. Season selection stays mounted across year changes; refresh state alone resets by year, and record-owned race content resets separately. Idle buttons show Refresh at360–767, icon-only below360 with44px target/20px glyph, full labels on desktop; busy names remain accurate.
+
+Ask keeps composer/context/evidence/clarification/reset, uses the lead's concise independent-question instruction, replaces the2000 example with2021 Drivers' Championship, removes the redundant idle card and links available seasons alongside a rolling20-season note. Explore keeps search scope/context, one understated idle prompt and equal responsive native tabs. Standings keeps one visible route H1 plus a labelled region, tabs/outlook/data. Sources retains coverage/status explanation. Race mobile status uses section typography, whole words and responsive stacking; calculations/URLs remain untouched. Analytics retains native filter disclosure, visible championship scope and qualifying-first ordering.
+
+Observed evidence: supplied external before screens (seven390routes, Home1440, Race320) and parent enlarged-text defect screens; no implementer browser operation or current rendered claim. Existing Apex typography, space/color/size/layer roles are reused; no added dependency. Raw proof and structured checks are external at C:/Users/garya/OneDrive/Documents/ChatGPT/F1/mobile-ux-2026-12-12. Parent must measure narrow/desktop, Light/Dark,200% text, menus, first-card/submit positions, native season fit and filter words after final source freeze. Independent Reviewy and parent visual acceptance remain separate pending gates.
+
 ## Binding site-wide contract — 8 October 2026
 
 [UI-CONSISTENCY.md](UI-CONSISTENCY.md) owns semantic identity variants, shared
